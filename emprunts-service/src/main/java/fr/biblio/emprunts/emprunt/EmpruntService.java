@@ -1,6 +1,10 @@
 package fr.biblio.emprunts.emprunt;
 
 import fr.biblio.emprunts.catalogue.CatalogueClient;
+import fr.biblio.emprunts.catalogue.CatalogueIndisponibleException;
+import fr.biblio.emprunts.catalogue.CatalogueRest;
+import fr.biblio.emprunts.catalogue.DetailsLivre;
+import fr.biblio.emprunts.catalogue.LivreInconnuException;
 import fr.biblio.grpc.LivreInfo;
 import io.grpc.StatusRuntimeException;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,17 +22,20 @@ public class EmpruntService {
 
     private final EmpruntRepository repository;
     private final CatalogueClient catalogue;
+    private final CatalogueRest catalogueRest;
     private final int dureeJours;
 
-    public EmpruntService(EmpruntRepository repository, CatalogueClient catalogue,
+    public EmpruntService(EmpruntRepository repository, CatalogueClient catalogue, CatalogueRest catalogueRest,
                           @Value("${emprunts.duree-jours}") int dureeJours) {
         this.repository = repository;
         this.catalogue = catalogue;
+        this.catalogueRest = catalogueRest;
         this.dureeJours = dureeJours;
     }
 
     @Transactional
     public Emprunt emprunter(NouvelEmprunt demande) {
+        detailsLivre(demande.livreId());
         LivreInfo livre = appelCatalogue(() -> catalogue.reserver(demande.livreId()));
         LocalDate aujourdhui = LocalDate.now();
         return repository.save(new Emprunt(demande.livreId(), livre.getTitre(), demande.emprunteur().trim(),
@@ -53,6 +60,18 @@ public class EmpruntService {
             return repository.findAll();
         }
         return repository.findByEmprunteurIgnoreCaseOrderByDateEmpruntDesc(emprunteur.trim());
+    }
+
+    /** REST : vérifie que le livre existe et récupère ses détails avant de réserver en gRPC. */
+    private DetailsLivre detailsLivre(long livreId) {
+        try {
+            return catalogueRest.details(livreId);
+        } catch (LivreInconnuException e) {
+            throw new EmpruntException(HttpStatus.NOT_FOUND, "Livre introuvable");
+        } catch (CatalogueIndisponibleException e) {
+            log.warn("Appel REST catalogue en échec : {}", e.getCause() == null ? e.getMessage() : e.getCause().getMessage());
+            throw new EmpruntException(HttpStatus.SERVICE_UNAVAILABLE, "Catalogue indisponible");
+        }
     }
 
     private LivreInfo appelCatalogue(java.util.function.Supplier<LivreInfo> appel) {
