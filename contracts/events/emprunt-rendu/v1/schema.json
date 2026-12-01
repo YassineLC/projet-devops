@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/YassineLC/projet-devops/contracts/events/emprunt-rendu/v1/schema.json",
+  "title": "EmpruntRendu v1",
+  "description": "Fait publié par emprunts-service quand un livre est rendu (exchange bibliotheque.evenements, routing key emprunt.rendu.v1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventType", "eventVersion", "eventId", "occurredAt", "empruntId", "livreId", "dateRetour"],
+  "properties": {
+    "eventType": { "const": "EmpruntRendu" },
+    "eventVersion": { "const": 1 },
+    "eventId": { "type": "string", "format": "uuid", "description": "Identifiant unique, clé d'idempotence des consommateurs" },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "empruntId": { "type": "integer", "minimum": 1 },
+    "livreId": { "type": "integer", "minimum": 1 },
+    "dateRetour": { "type": "string", "format": "date" }
+  }
+}

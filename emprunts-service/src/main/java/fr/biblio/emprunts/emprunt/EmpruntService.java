@@ -5,6 +5,7 @@ import fr.biblio.emprunts.catalogue.CatalogueIndisponibleException;
 import fr.biblio.emprunts.catalogue.CatalogueRest;
 import fr.biblio.emprunts.catalogue.DetailsLivre;
 import fr.biblio.emprunts.catalogue.LivreInconnuException;
+import fr.biblio.emprunts.evenement.PublicateurEvenements;
 import fr.biblio.grpc.LivreInfo;
 import io.grpc.StatusRuntimeException;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,23 +24,27 @@ public class EmpruntService {
     private final EmpruntRepository repository;
     private final CatalogueClient catalogue;
     private final CatalogueRest catalogueRest;
+    private final PublicateurEvenements evenements;
     private final int dureeJours;
 
     public EmpruntService(EmpruntRepository repository, CatalogueClient catalogue, CatalogueRest catalogueRest,
-                          @Value("${emprunts.duree-jours}") int dureeJours) {
+                          PublicateurEvenements evenements, @Value("${emprunts.duree-jours}") int dureeJours) {
         this.repository = repository;
         this.catalogue = catalogue;
         this.catalogueRest = catalogueRest;
+        this.evenements = evenements;
         this.dureeJours = dureeJours;
     }
 
     @Transactional
     public Emprunt emprunter(NouvelEmprunt demande) {
-        detailsLivre(demande.livreId());
+        DetailsLivre details = detailsLivre(demande.livreId());
         LivreInfo livre = appelCatalogue(() -> catalogue.reserver(demande.livreId()));
         LocalDate aujourdhui = LocalDate.now();
-        return repository.save(new Emprunt(demande.livreId(), livre.getTitre(), demande.emprunteur().trim(),
+        Emprunt emprunt = repository.save(new Emprunt(demande.livreId(), livre.getTitre(), demande.emprunteur().trim(),
                 aujourdhui, aujourdhui.plusDays(dureeJours)));
+        evenements.empruntEnregistre(emprunt, details);
+        return emprunt;
     }
 
     @Transactional
@@ -51,6 +56,7 @@ public class EmpruntService {
         }
         appelCatalogue(() -> catalogue.liberer(emprunt.getLivreId()));
         emprunt.rendre(LocalDate.now());
+        evenements.empruntRendu(emprunt);
         return emprunt;
     }
 

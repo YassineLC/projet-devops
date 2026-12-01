@@ -1,0 +1,9 @@
+{
+  "eventType": "EmpruntRendu",
+  "eventVersion": 1,
+  "eventId": "0b8e7d2a-91f4-4c3e-8a6b-5d2c1e9f7a40",
+  "occurredAt": "2026-12-10T16:02:11Z",
+  "empruntId": 42,
+  "livreId": 7,
+  "dateRetour": "2026-12-10"
+}
