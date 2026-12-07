@@ -44,7 +44,23 @@ async function appel<T>(url: string, init?: RequestInit): Promise<T> {
   return reponse.json() as Promise<T>
 }
 
+export type LivrePopulaire = {
+  livreId: number
+  titre: string
+  auteurs: string | null
+  couvertureUrl: string | null
+  nbEmprunts: number
+}
+
+export type Statistiques = {
+  totalEmprunts: number
+  enCours: number
+  enRetard: number
+  livresPopulaires: LivrePopulaire[]
+}
+
 export const api = {
+  statistiques: () => appel<Statistiques>('/api/statistiques'),
   livres: (q: string, page: number) =>
     appel<PageLivres>(`/api/livres?q=${encodeURIComponent(q)}&page=${page}&taille=${TAILLE_PAGE}`),
   emprunter: (livreId: number, emprunteur: string) =>

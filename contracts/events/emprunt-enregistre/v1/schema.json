@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/YassineLC/projet-devops/contracts/events/emprunt-enregistre/v1/schema.json",
+  "title": "EmpruntEnregistre v1",
+  "description": "Fait publié par emprunts-service quand un livre est emprunté (exchange bibliotheque.evenements, routing key emprunt.enregistre.v1). Pas de donnée personnelle : l'emprunteur n'est pas transmis.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventType", "eventVersion", "eventId", "occurredAt", "empruntId", "livreId", "titreLivre", "dateEmprunt", "dateRetourPrevue"],
+  "properties": {
+    "eventType": { "const": "EmpruntEnregistre" },
+    "eventVersion": { "const": 1 },
+    "eventId": { "type": "string", "format": "uuid", "description": "Identifiant unique, clé d'idempotence des consommateurs" },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "empruntId": { "type": "integer", "minimum": 1 },
+    "livreId": { "type": "integer", "minimum": 1 },
+    "titreLivre": { "type": "string", "minLength": 1 },
+    "auteurs": { "type": ["string", "null"] },
+    "couvertureUrl": { "type": ["string", "null"], "format": "uri" },
+    "dateEmprunt": { "type": "string", "format": "date" },
+    "dateRetourPrevue": { "type": "string", "format": "date" }
+  }
+}

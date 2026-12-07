@@ -15,6 +15,7 @@ export default defineConfig({
     proxy: {
       '/api/livres': 'http://localhost:8081',
       '/api/emprunts': 'http://localhost:8082',
+      '/api/statistiques': 'http://localhost:8083',
     },
   },
 })

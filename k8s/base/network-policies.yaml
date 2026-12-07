@@ -47,7 +47,7 @@ metadata:
 spec:
   podSelector:
     matchExpressions:
-      - { key: app, operator: In, values: ["front", "catalogue", "emprunts"] }
+      - { key: app, operator: In, values: ["front", "catalogue", "emprunts", "statistiques"] }
   policyTypes: ["Ingress"]
   ingress:
     - from:
@@ -60,7 +60,7 @@ spec:
       ports:
         - { protocol: TCP, port: 8080 }
 ---
-# 4. emprunts -> catalogue (gRPC) et -> postgres
+# 4. emprunts -> catalogue (gRPC 9090 + REST 8080), -> postgres, -> rabbitmq
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -77,12 +77,19 @@ spec:
               app: catalogue
       ports:
         - { protocol: TCP, port: 9090 }
+        - { protocol: TCP, port: 8080 }
     - to:
         - podSelector:
             matchLabels:
               app: postgres
       ports:
         - { protocol: TCP, port: 5432 }
+    - to:
+        - podSelector:
+            matchLabels:
+              app: rabbitmq
+      ports:
+        - { protocol: TCP, port: 5672 }
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -100,6 +107,7 @@ spec:
               app: emprunts
       ports:
         - { protocol: TCP, port: 9090 }
+        - { protocol: TCP, port: 8080 }
 ---
 # 5. catalogue -> postgres et -> Open Library (HTTPS externe)
 apiVersion: networking.k8s.io/v1
@@ -125,7 +133,7 @@ spec:
       ports:
         - { protocol: TCP, port: 443 }
 ---
-# 6. postgres n'accepte que les deux services métier
+# 6. postgres n'accepte que les trois services métier
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -139,6 +147,48 @@ spec:
     - from:
         - podSelector:
             matchExpressions:
-              - { key: app, operator: In, values: ["catalogue", "emprunts"] }
+              - { key: app, operator: In, values: ["catalogue", "emprunts", "statistiques"] }
       ports:
         - { protocol: TCP, port: 5432 }
+---
+# 7. statistiques -> postgres et -> rabbitmq
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: statistiques-sortie
+spec:
+  podSelector:
+    matchLabels:
+      app: statistiques
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: postgres
+      ports:
+        - { protocol: TCP, port: 5432 }
+    - to:
+        - podSelector:
+            matchLabels:
+              app: rabbitmq
+      ports:
+        - { protocol: TCP, port: 5672 }
+---
+# 8. rabbitmq n'accepte que le producteur et le consommateur
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: rabbitmq-entree
+spec:
+  podSelector:
+    matchLabels:
+      app: rabbitmq
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - { key: app, operator: In, values: ["emprunts", "statistiques"] }
+      ports:
+        - { protocol: TCP, port: 5672 }

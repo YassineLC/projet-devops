@@ -16,4 +16,7 @@ data:
       CREATE USER emprunts WITH PASSWORD '$EMPRUNTS_DB_PASSWORD';
       CREATE DATABASE emprunts OWNER emprunts;
       REVOKE ALL ON DATABASE emprunts FROM PUBLIC;
+      CREATE USER statistiques WITH PASSWORD '$STATISTIQUES_DB_PASSWORD';
+      CREATE DATABASE statistiques OWNER statistiques;
+      REVOKE ALL ON DATABASE statistiques FROM PUBLIC;
     EOSQL

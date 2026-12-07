@@ -10,6 +10,8 @@ resources:
   - postgres-statefulset.yaml
   - catalogue-deployment.yaml
   - emprunts-deployment.yaml
+  - rabbitmq-statefulset.yaml
+  - statistiques-deployment.yaml
   - front-deployment.yaml
   - istio-gateway.yaml
   - istio-securite.yaml

@@ -58,6 +58,11 @@ spec:
           env:
             - name: PGDATA
               value: /var/lib/postgresql/data/pgdata
+            - name: STATISTIQUES_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: statistiques-db
+                  key: SPRING_DATASOURCE_PASSWORD
           volumeMounts:
             - name: postgres-data
               mountPath: /var/lib/postgresql/data

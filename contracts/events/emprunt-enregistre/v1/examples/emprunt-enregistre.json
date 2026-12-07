@@ -1,0 +1,13 @@
+{
+  "eventType": "EmpruntEnregistre",
+  "eventVersion": 1,
+  "eventId": "6f1c2b9e-3d4a-4b8e-9c71-2a5d8e0f4b13",
+  "occurredAt": "2026-12-01T10:15:30Z",
+  "empruntId": 42,
+  "livreId": 7,
+  "titreLivre": "Dune",
+  "auteurs": "Frank Herbert",
+  "couvertureUrl": "https://covers.openlibrary.org/b/id/11481354-L.jpg",
+  "dateEmprunt": "2026-12-01",
+  "dateRetourPrevue": "2026-12-15"
+}

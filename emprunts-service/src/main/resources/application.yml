@@ -7,6 +7,12 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: update
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: 5672
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    publisher-confirm-type: simple
   grpc:
     client:
       channel:
@@ -18,6 +24,16 @@ server:
 
 emprunts:
   duree-jours: 14
+
+evenements:
+  exchange: bibliotheque.evenements
+  relais:
+    actif: true
+    intervalle-ms: 1000
+
+catalogue:
+  rest:
+    url: ${CATALOGUE_REST_URL:http://localhost:8081}
 
 management:
   endpoint:

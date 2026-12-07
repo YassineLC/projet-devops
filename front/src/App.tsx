@@ -3,6 +3,7 @@ import { Toaster } from '@/components/ui/sonner'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Catalogue } from '@/pages/Catalogue'
 import { MesEmprunts } from '@/pages/MesEmprunts'
+import { PageStatistiques } from '@/pages/Statistiques'
 
 function lireNom() {
   try {
@@ -35,10 +36,14 @@ export default function App() {
           <TabsList>
             <TabsTrigger value="catalogue">Catalogue</TabsTrigger>
             <TabsTrigger value="emprunts">Mes emprunts</TabsTrigger>
+            <TabsTrigger value="statistiques">Statistiques</TabsTrigger>
           </TabsList>
         </header>
         <TabsContent value="catalogue">
           <Catalogue nom={nom} onNom={setNom} />
+        </TabsContent>
+        <TabsContent value="statistiques">
+          <PageStatistiques />
         </TabsContent>
         <TabsContent value="emprunts">
           <MesEmprunts nom={nom} onNom={setNom} />

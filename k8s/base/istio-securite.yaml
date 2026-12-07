@@ -14,7 +14,7 @@ metadata:
   name: refus-par-defaut
 spec: {}
 ---
-# catalogue : REST depuis la gateway, gRPC uniquement depuis emprunts
+# catalogue : REST en lecture depuis la gateway et emprunts, gRPC uniquement depuis emprunts
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
@@ -39,6 +39,14 @@ spec:
       to:
         - operation:
             ports: ["9090"]
+    - from:
+        - source:
+            principals: ["cluster.local/ns/bibliotheque/sa/emprunts"]
+      to:
+        - operation:
+            ports: ["8080"]
+            methods: ["GET"]
+            paths: ["/api/livres/*"]
 ---
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
@@ -75,7 +83,7 @@ spec:
         - operation:
             ports: ["8080"]
 ---
-# Postgres : seulement les deux services métier
+# Postgres : seulement les trois services métier
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
@@ -91,6 +99,47 @@ spec:
             principals:
               - "cluster.local/ns/bibliotheque/sa/catalogue"
               - "cluster.local/ns/bibliotheque/sa/emprunts"
+              - "cluster.local/ns/bibliotheque/sa/statistiques"
       to:
         - operation:
             ports: ["5432"]
+---
+# statistiques : lecture seule depuis la gateway
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: statistiques
+spec:
+  selector:
+    matchLabels:
+      app: statistiques
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/istio-system/sa/istio-ingressgateway-service-account"]
+      to:
+        - operation:
+            ports: ["8080"]
+            methods: ["GET"]
+            paths: ["/api/statistiques"]
+---
+# RabbitMQ : AMQP réservé au producteur (emprunts) et au consommateur (statistiques)
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: rabbitmq
+spec:
+  selector:
+    matchLabels:
+      app: rabbitmq
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - "cluster.local/ns/bibliotheque/sa/emprunts"
+              - "cluster.local/ns/bibliotheque/sa/statistiques"
+      to:
+        - operation:
+            ports: ["5672"]

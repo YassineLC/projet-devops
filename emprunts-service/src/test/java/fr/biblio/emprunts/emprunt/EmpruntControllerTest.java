@@ -1,6 +1,10 @@
 package fr.biblio.emprunts.emprunt;
 
 import fr.biblio.emprunts.catalogue.CatalogueClient;
+import fr.biblio.emprunts.catalogue.CatalogueIndisponibleException;
+import fr.biblio.emprunts.catalogue.CatalogueRest;
+import fr.biblio.emprunts.catalogue.DetailsLivre;
+import fr.biblio.emprunts.catalogue.LivreInconnuException;
 import fr.biblio.grpc.LivreInfo;
 import io.grpc.Status;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,6 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -24,7 +29,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
+@SpringBootTest(properties = "evenements.relais.actif=false")
 @AutoConfigureMockMvc
 class EmpruntControllerTest {
 
@@ -37,11 +42,16 @@ class EmpruntControllerTest {
     @MockitoBean
     CatalogueClient catalogue;
 
+    @MockitoBean
+    CatalogueRest catalogueRest;
+
     private static final LivreInfo DUNE = LivreInfo.newBuilder().setId(1).setTitre("Dune").setExemplairesDisponibles(2).build();
 
     @BeforeEach
     void setUp() {
         repository.deleteAll();
+        when(catalogueRest.details(anyLong())).thenAnswer(i -> new DetailsLivre(i.getArgument(0), "Dune",
+                "Frank Herbert", "https://covers.openlibrary.org/b/id/1-L.jpg"));
     }
 
     private String corps(Object livreId, String emprunteur) {
@@ -135,5 +145,24 @@ class EmpruntControllerTest {
 
         mockMvc.perform(get("/api/emprunts").param("emprunteur", "Alice"))
                 .andExpect(jsonPath("$[0].statut").value("EN_RETARD"));
+    }
+
+    @Test
+    void emprunter_livreInconnuDansLeCatalogueRest_404_sansReservation() throws Exception {
+        when(catalogueRest.details(77)).thenThrow(new LivreInconnuException(77));
+
+        mockMvc.perform(post("/api/emprunts").contentType(MediaType.APPLICATION_JSON).content(corps(77, "Alice")))
+                .andExpect(status().isNotFound());
+        verify(catalogue, never()).reserver(77);
+        assertThat(repository.count()).isZero();
+    }
+
+    @Test
+    void emprunter_catalogueRestIndisponible_503_sansReservation() throws Exception {
+        when(catalogueRest.details(1)).thenThrow(new CatalogueIndisponibleException(new RuntimeException("panne")));
+
+        mockMvc.perform(post("/api/emprunts").contentType(MediaType.APPLICATION_JSON).content(corps(1, "Alice")))
+                .andExpect(status().isServiceUnavailable());
+        verify(catalogue, never()).reserver(1);
     }
 }
