@@ -1,0 +1,131 @@
+# Broker d'événements (RabbitMQ). Comptes et droits chargés depuis le Secret scellé rabbitmq-definitions :
+#   emprunts      -> publie uniquement sur l'exchange bibliotheque.evenements
+#   statistiques  -> déclare et lit uniquement ses queues (statistiques.emprunts, .dlq)
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: rabbitmq
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rabbitmq-config
+  labels:
+    app: rabbitmq
+data:
+  20-bibliotheque.conf: |
+    load_definitions = /etc/rabbitmq/definitions/definitions.json
+    loopback_users = none
+    vm_memory_high_watermark.relative = 0.6
+    disk_free_limit.absolute = 100MB
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rabbitmq
+  labels:
+    app: rabbitmq
+spec:
+  type: ClusterIP
+  selector:
+    app: rabbitmq
+  ports:
+    - name: tcp-amqp
+      port: 5672
+      targetPort: 5672
+    - name: http-management
+      port: 15672
+      targetPort: 15672
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: rabbitmq
+  labels:
+    app: rabbitmq
+spec:
+  serviceName: rabbitmq
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rabbitmq
+  template:
+    metadata:
+      labels:
+        app: rabbitmq
+        version: v1
+    spec:
+      serviceAccountName: rabbitmq
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 100        # utilisateur rabbitmq de l'image alpine
+        runAsGroup: 101
+        fsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: rabbitmq
+          image: rabbitmq:4-management-alpine@sha256:e65f02835cd4c3d2160e5b983e2212be11432b1b4b59602f466e07cec5431e94
+          ports:
+            - name: tcp-amqp
+              containerPort: 5672
+            - name: http-management
+              containerPort: 15672
+          env:
+            - name: RABBITMQ_NODENAME
+              value: rabbit@localhost
+          volumeMounts:
+            - name: donnees
+              mountPath: /var/lib/rabbitmq
+            - name: config
+              mountPath: /etc/rabbitmq/conf.d/20-bibliotheque.conf
+              subPath: 20-bibliotheque.conf
+              readOnly: true
+            - name: definitions
+              mountPath: /etc/rabbitmq/definitions
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            exec:
+              command: ["rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+            initialDelaySeconds: 20
+            periodSeconds: 15
+            timeoutSeconds: 15
+          livenessProbe:
+            exec:
+              command: ["rabbitmq-diagnostics", "-q", "ping"]
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 15
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+      volumes:
+        - name: config
+          configMap:
+            name: rabbitmq-config
+        - name: definitions
+          secret:
+            secretName: rabbitmq-definitions
+        - name: tmp
+          emptyDir: {}
+  volumeClaimTemplates:
+    - metadata:
+        name: donnees
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi

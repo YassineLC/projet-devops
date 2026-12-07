@@ -56,10 +56,17 @@ spec:
           envFrom:
             - secretRef:
                 name: emprunts-db
+            - secretRef:
+                name: rabbitmq-emprunts
           env:
             # Appel gRPC vers le catalogue (nom DNS du Service Kubernetes)
             - name: CATALOGUE_GRPC_TARGET
               value: "static://catalogue-service:9090"
+            # Lecture des détails du livre en REST (la réservation reste en gRPC)
+            - name: CATALOGUE_REST_URL
+              value: "http://catalogue-service:8080"
+            - name: RABBITMQ_HOST
+              value: rabbitmq
           resources:
             requests:
               cpu: 100m

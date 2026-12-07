@@ -48,6 +48,16 @@ spec:
             port:
               number: 8080
       timeout: 15s
+    - name: statistiques
+      match:
+        - uri:
+            prefix: /api/statistiques
+      route:
+        - destination:
+            host: statistiques-service
+            port:
+              number: 8080
+      timeout: 10s
     - name: front
       route:
         - destination:
