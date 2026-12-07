@@ -9,8 +9,8 @@ images:
     newTag: sha-64e86de
     digest: sha256:8552f0ab2e188dbb11d1b4e780a1078fd4c370792b2bae9f542d51cfab17e4a4
   - name: yassinelahmar/biblio-emprunts
-    newTag: sha-64e86de
-    digest: sha256:1fee2caaeb0e055818b6014a5842df330394e3d6ca5a10089bd4ecfd5c1781af
+    newTag: sha-e02d6c3
+    digest: sha256:ee1f794213eb3a841c2237858006f5efc3ddbe8ef884659fb0830d20d91d9da9
   - name: yassinelahmar/biblio-front
     newTag: sha-e228e04
     digest: sha256:0d479fafe52285adebcfd221226615958623445d7c04d881cad94f8b2b0a3a98
