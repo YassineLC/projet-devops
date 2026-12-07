@@ -43,7 +43,7 @@ docker buildx build --platform linux/amd64,linux/arm64 -f catalogue-service/Dock
 - **Istio** : Gateway + VirtualService, mTLS STRICT, AuthorizationPolicy, ServiceEntry, circuit breaker, injection de panne (`k8s/demo`)
 - **Observabilité** : Prometheus + Kiali
 - **Sécurité** : RBAC, NetworkPolicies, pods durcis, Sealed Secrets, Trivy, kubescape NSA 100 % (détails : `securite/`)
-- **CI** (structure de `charroux/rental`) : un workflow par microservice (`ci-catalogue`, `ci-emprunts`, `ci-front`) déclenché par chemin, actions épinglées par SHA, tests + Checkstyle/lint avec rapports en artefacts
+- **CI** (structure de `charroux/rental`) : un workflow par microservice (`ci-catalogue`, `ci-emprunts`, `ci-statistiques`, `ci-front`) déclenché par chemin, actions épinglées par SHA, tests + Checkstyle/lint avec rapports en artefacts
 - **Images** : buildx multi-arch (amd64 + arm64), publiées sur Docker Hub et GHCR
 - **Supply chain** : signature Cosign sans clé, SBOM SPDX, attestations de provenance et de SBOM, vérification en CI, scan Trivy du digest
 - **Dépôt** : Gitleaks, dependency review, Dependabot, manifests validés (kubeconform + kubescape)
