@@ -15,5 +15,5 @@ images:
     newTag: sha-687ca44
     digest: sha256:55e6ba5cad1cee707f0f60b28eb645e122f8786410f9fe2a1192fa443c5771d9
   - name: yassinelahmar/biblio-statistiques
-    newTag: sha-e02d6c3
-    digest: sha256:36a54764fe22357ed6e83c30c6d9dcccf30297cb44e93e5b9a66db8cd85b1984
+    newTag: sha-687ca44
+    digest: sha256:186e914cfa53ca906db1a925dbabf04480be24e2cd0e845b31262fe34f4a7572
