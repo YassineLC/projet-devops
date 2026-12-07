@@ -7,6 +7,7 @@
 - **Pods** : non-root, système de fichiers en lecture seule, capabilities supprimées, seccomp `RuntimeDefault`, limites CPU/mémoire
 - **Images** : publiées avec un access token Docker Hub, scannées avec Trivy
 - **kubescape** (framework NSA) : 85 % → 100 %
+- **RabbitMQ** : un compte par service (emprunts publie seulement sur l'exchange, statistiques lit seulement ses queues), mots de passe hachés dans les définitions scellées ; AMQP réservé à ces deux services (AuthorizationPolicy + NetworkPolicy)
 - **Sealed Secrets** : aucun mot de passe en clair dans Git, seul le contrôleur du cluster déchiffre `k8s/base/sealed-secrets.yaml`
 - **Gitleaks** : historique Git scanné en CI, exceptions justifiées dans `.gitleaks.toml`
 - **Branche `main` protégée** (ruleset) : PR obligatoire, 14 contrôles requis, ni force-push ni suppression ; seule exception, la deploy key GitOps (secret `GITOPS_DEPLOY_KEY`) qui pousse les digests déployés par ArgoCD
