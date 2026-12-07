@@ -16,6 +16,8 @@ java {
 }
 
 repositories {
+	// Miroir officiel de Maven Central (Google) : évite les « 429 Too Many Requests » en CI
+	maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
 	mavenCentral()
 }
 
