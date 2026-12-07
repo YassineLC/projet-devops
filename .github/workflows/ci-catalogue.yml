@@ -227,12 +227,21 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CERTIFICATE_IDENTITY: https://github.com/${{ github.repository }}/.github/workflows/ci-catalogue.yml@refs/heads/main
         run: |
+          # Docker Hub peut mettre quelques secondes à exposer une signature tout juste poussée
           for ref in "$GHCR_REF" "$HUB_REF"; do
-            cosign verify \
-              --certificate-identity "$CERTIFICATE_IDENTITY" \
-              --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-              "$ref" > /dev/null
-            echo "Signature OK : $ref"
+            for _ in 1 2 3 4 5; do
+              if cosign verify \
+                  --certificate-identity "$CERTIFICATE_IDENTITY" \
+                  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+                  "$ref" > /dev/null; then
+                echo "Signature OK : $ref"
+                continue 2
+              fi
+              echo "Signature pas encore visible sur $ref, nouvel essai dans 15 s"
+              sleep 15
+            done
+            echo "Signature introuvable : $ref"
+            exit 1
           done
           gh attestation verify "oci://$GHCR_REF" --repo "$GITHUB_REPOSITORY"
 
