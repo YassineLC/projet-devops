@@ -6,8 +6,8 @@ resources:
 # Versions déployées (mises à jour par la pipeline CI, déployées par ArgoCD)
 images:
   - name: yassinelahmar/biblio-catalogue
-    newTag: sha-64e86de
-    digest: sha256:8552f0ab2e188dbb11d1b4e780a1078fd4c370792b2bae9f542d51cfab17e4a4
+    newTag: sha-687ca44
+    digest: sha256:99d2cfa56a36bde1ce3be59de199c6e56a87d05dc996def24600131db4cec53e
   - name: yassinelahmar/biblio-emprunts
     newTag: sha-687ca44
     digest: sha256:0cfbb6d991cdeaa609da8e9857bbb9438a665a94effd8f93f791ac44e7ecbdff
