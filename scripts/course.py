@@ -6,10 +6,12 @@ Usage : python scripts/course.py <commande>
   prerequisites         vérifie Python, Java, Node et Docker
   test-catalogue        tests Gradle du catalogue
   test-emprunts         tests Gradle des emprunts
+  test-statistiques     tests Gradle des statistiques
   test-front            build TypeScript + Vite du front
   test                  tous les tests
   lint-catalogue        Checkstyle du catalogue
   lint-emprunts         Checkstyle des emprunts
+  lint-statistiques     Checkstyle des statistiques
   lint-front            oxlint du front
   lint                  tous les contrôles qualité
   supply-chain-policy   refuse les actions sans SHA complet et les FROM sans digest
@@ -28,7 +30,8 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 WINDOWS = os.name == "nt"
-SERVICES_JAVA = {"catalogue": "catalogue-service", "emprunts": "emprunts-service"}
+SERVICES_JAVA = {"catalogue": "catalogue-service", "emprunts": "emprunts-service",
+                 "statistiques": "statistiques-service"}
 IMAGE_JDK = "eclipse-temurin:21-jdk"
 
 ACTION = re.compile(r"""^\s*-?\s*uses:\s*['"]?([^'"\s#]+)""", re.MULTILINE)
@@ -132,14 +135,18 @@ COMMANDES = {
     "prerequisites": prerequisites,
     "test-catalogue": lambda: gradle("catalogue", "clean test"),
     "test-emprunts": lambda: gradle("emprunts", "clean test"),
+    "test-statistiques": lambda: gradle("statistiques", "clean test"),
     "test-front": lambda: front("build"),
     "lint-catalogue": lambda: gradle("catalogue", "checkstyleMain checkstyleTest"),
     "lint-emprunts": lambda: gradle("emprunts", "checkstyleMain checkstyleTest"),
+    "lint-statistiques": lambda: gradle("statistiques", "checkstyleMain checkstyleTest"),
     "lint-front": lambda: front("lint"),
     "supply-chain-policy": supply_chain_policy,
 }
-COMMANDES["test"] = lambda: enchainer(COMMANDES["test-catalogue"], COMMANDES["test-emprunts"], COMMANDES["test-front"])
-COMMANDES["lint"] = lambda: enchainer(COMMANDES["lint-catalogue"], COMMANDES["lint-emprunts"], COMMANDES["lint-front"])
+COMMANDES["test"] = lambda: enchainer(COMMANDES["test-catalogue"], COMMANDES["test-emprunts"],
+                                      COMMANDES["test-statistiques"], COMMANDES["test-front"])
+COMMANDES["lint"] = lambda: enchainer(COMMANDES["lint-catalogue"], COMMANDES["lint-emprunts"],
+                                      COMMANDES["lint-statistiques"], COMMANDES["lint-front"])
 COMMANDES["verify"] = lambda: enchainer(COMMANDES["test"], COMMANDES["lint"], supply_chain_policy)
 
 

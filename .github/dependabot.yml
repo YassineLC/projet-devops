@@ -14,7 +14,7 @@ updates:
         patterns: ["*"]
 
   - package-ecosystem: gradle
-    directories: [/catalogue-service, /emprunts-service]
+    directories: [/catalogue-service, /emprunts-service, /statistiques-service]
     schedule:
       interval: monthly
       timezone: Europe/Paris
@@ -46,7 +46,7 @@ updates:
         update-types: [version-update:semver-major]
 
   - package-ecosystem: docker
-    directories: [/catalogue-service, /emprunts-service, /front]
+    directories: [/catalogue-service, /emprunts-service, /statistiques-service, /front]
     schedule:
       interval: monthly
       timezone: Europe/Paris
