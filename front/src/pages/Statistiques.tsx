@@ -9,7 +9,7 @@ export function PageStatistiques() {
   const [erreur, setErreur] = useState<string | null>(null)
 
   useEffect(() => {
-    const charger = () =>
+    const charger = () => {
       api
         .statistiques()
         .then((s) => {
@@ -17,6 +17,7 @@ export function PageStatistiques() {
           setErreur(null)
         })
         .catch((e: Error) => setErreur(e.message))
+    }
     charger()
     const intervalle = setInterval(charger, 5000)
     return () => clearInterval(intervalle)

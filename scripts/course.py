@@ -33,6 +33,8 @@ WINDOWS = os.name == "nt"
 SERVICES_JAVA = {"catalogue": "catalogue-service", "emprunts": "emprunts-service",
                  "statistiques": "statistiques-service"}
 IMAGE_JDK = "eclipse-temurin:21-jdk"
+TACHES_TEST = "clean test"
+TACHES_CHECKSTYLE = "checkstyleMain checkstyleTest"
 
 ACTION = re.compile(r"""^\s*-?\s*uses:\s*['"]?([^'"\s#]+)""", re.MULTILINE)
 SHA_COMPLET = re.compile(r"@[0-9a-f]{40}$")
@@ -133,13 +135,13 @@ def enchainer(*etapes) -> int:
 
 COMMANDES = {
     "prerequisites": prerequisites,
-    "test-catalogue": lambda: gradle("catalogue", "clean test"),
-    "test-emprunts": lambda: gradle("emprunts", "clean test"),
-    "test-statistiques": lambda: gradle("statistiques", "clean test"),
+    "test-catalogue": lambda: gradle("catalogue", TACHES_TEST),
+    "test-emprunts": lambda: gradle("emprunts", TACHES_TEST),
+    "test-statistiques": lambda: gradle("statistiques", TACHES_TEST),
     "test-front": lambda: front("build"),
-    "lint-catalogue": lambda: gradle("catalogue", "checkstyleMain checkstyleTest"),
-    "lint-emprunts": lambda: gradle("emprunts", "checkstyleMain checkstyleTest"),
-    "lint-statistiques": lambda: gradle("statistiques", "checkstyleMain checkstyleTest"),
+    "lint-catalogue": lambda: gradle("catalogue", TACHES_CHECKSTYLE),
+    "lint-emprunts": lambda: gradle("emprunts", TACHES_CHECKSTYLE),
+    "lint-statistiques": lambda: gradle("statistiques", TACHES_CHECKSTYLE),
     "lint-front": lambda: front("lint"),
     "supply-chain-policy": supply_chain_policy,
 }

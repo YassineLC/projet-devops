@@ -48,7 +48,7 @@ spec:
               drop: ["ALL"]
       containers:
         - name: statistiques
-          image: yassinelahmar/biblio-statistiques:latest
+          image: yassinelahmar/biblio-statistiques:1.0.0   # tag réel épinglé par l'overlay (CI/GitOps)
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
