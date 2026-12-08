@@ -1,1 +1,10 @@
+// Plugins Gradle : miroir Maven Central (Google) en premier, puis le Plugin Portal
+// (évite les « 429 Too Many Requests » pendant les builds CI et Docker)
+pluginManagement {
+	repositories {
+		maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+		gradlePluginPortal()
+	}
+}
+
 rootProject.name = 'emprunts-service'

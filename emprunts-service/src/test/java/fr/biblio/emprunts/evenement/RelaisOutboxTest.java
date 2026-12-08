@@ -61,6 +61,7 @@ class RelaisOutboxTest {
         OutboxEvenement relu = outbox.findById(premier.getId()).orElseThrow();
         assertThat(relu.getPublieLe()).isNull();
         assertThat(relu.getTentatives()).isEqualTo(1);
+        assertThat(relu.getDerniereErreur()).isEqualTo("broker indisponible");
     }
 
     @Test

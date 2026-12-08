@@ -14,9 +14,16 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import com.networknt.schema.Error;
+import com.networknt.schema.SchemaRegistry;
+import com.networknt.schema.SpecificationVersion;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 
@@ -24,6 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** L'événement est écrit dans l'outbox dans la même transaction que l'emprunt (pas de double écriture). */
@@ -110,5 +118,48 @@ class OutboxEmpruntTest {
                 .andExpect(status().isConflict());
 
         assertThat(outbox.count()).isZero();
+    }
+
+    private List<Error> erreursContrat(String evenement, String payload) throws IOException {
+        String schema = Files.readString(Path.of("..", "contracts", "events", evenement, "v1", "schema.json"));
+        return SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12).getSchema(schema)
+                .validate(json.readTree(payload));
+    }
+
+    @Test
+    void evenementsProduits_respectentLeurContratJsonSchema() throws Exception {
+        long empruntId = emprunter();
+        mockMvc.perform(post("/api/emprunts/{id}/retour", empruntId)).andExpect(status().isOk());
+
+        for (OutboxEvenement e : outbox.findAll()) {
+            String contrat = e.getEventType().equals("EmpruntEnregistre") ? "emprunt-enregistre" : "emprunt-rendu";
+            assertThat(erreursContrat(contrat, e.getPayload())).as(e.getEventType()).isEmpty();
+        }
+    }
+
+    @Test
+    void outbox_porteVersionAgregatEtCorrelation() throws Exception {
+        MvcResult resultat = mockMvc.perform(post("/api/emprunts").contentType(MediaType.APPLICATION_JSON)
+                        .header("X-Correlation-Id", "corr-123")
+                        .content("{\"livreId\": 1, \"emprunteur\": \"Alice\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("X-Correlation-Id", "corr-123"))
+                .andReturn();
+        long empruntId = json.readTree(resultat.getResponse().getContentAsString()).get("id").asLong();
+
+        OutboxEvenement e = outbox.findAll().getFirst();
+        assertThat(e.getEventVersion()).isEqualTo(1);
+        assertThat(e.getAggregateId()).isEqualTo(String.valueOf(empruntId));
+        assertThat(e.getCorrelationId()).isEqualTo("corr-123");
+    }
+
+    @Test
+    void sansCorrelationFournie_unIdentifiantEstGenere() throws Exception {
+        mockMvc.perform(post("/api/emprunts").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"livreId\": 1, \"emprunteur\": \"Alice\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(header().exists("X-Correlation-Id"));
+
+        assertThat(outbox.findAll().getFirst().getCorrelationId()).isNotBlank();
     }
 }

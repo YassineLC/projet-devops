@@ -28,7 +28,7 @@ public class RelaisOutbox {
             try {
                 expediteur.envoyer(evenement);
             } catch (RuntimeException e) {
-                evenement.echec();
+                evenement.echec(e.getMessage());
                 outbox.save(evenement);
                 log.warn("Publication de {} ({}) impossible, nouvel essai plus tard : {}",
                         evenement.getEventType(), evenement.getEventId(), e.getMessage());

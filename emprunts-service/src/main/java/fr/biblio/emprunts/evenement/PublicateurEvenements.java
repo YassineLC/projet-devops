@@ -2,6 +2,7 @@ package fr.biblio.emprunts.evenement;
 
 import fr.biblio.emprunts.catalogue.DetailsLivre;
 import fr.biblio.emprunts.emprunt.Emprunt;
+import org.slf4j.MDC;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,7 +40,7 @@ public class PublicateurEvenements {
         corps.put("couvertureUrl", livre.couvertureUrl());
         corps.put("dateEmprunt", emprunt.getDateEmprunt().toString());
         corps.put("dateRetourPrevue", emprunt.getDateRetourPrevue().toString());
-        enregistrer(corps, "emprunt.enregistre.v1");
+        enregistrer(corps, emprunt, "emprunt.enregistre.v1");
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -48,7 +49,7 @@ public class PublicateurEvenements {
         corps.put("empruntId", emprunt.getId());
         corps.put("livreId", emprunt.getLivreId());
         corps.put("dateRetour", emprunt.getDateRetour().toString());
-        enregistrer(corps, "emprunt.rendu.v1");
+        enregistrer(corps, emprunt, "emprunt.rendu.v1");
     }
 
     private Map<String, Object> entete(String type) {
@@ -60,8 +61,9 @@ public class PublicateurEvenements {
         return corps;
     }
 
-    private void enregistrer(Map<String, Object> corps, String routingKey) {
-        outbox.save(new OutboxEvenement((String) corps.get("eventId"), (String) corps.get("eventType"),
-                routingKey, json.writeValueAsString(corps)));
+    private void enregistrer(Map<String, Object> corps, Emprunt emprunt, String routingKey) {
+        outbox.save(new OutboxEvenement((String) corps.get("eventId"), (String) corps.get("eventType"), 1,
+                String.valueOf(emprunt.getId()), routingKey, json.writeValueAsString(corps),
+                MDC.get(FiltreCorrelation.CLE_MDC)));
     }
 }

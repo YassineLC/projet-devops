@@ -6,6 +6,7 @@ on:
     paths:
       - 'emprunts-service/**'
       - 'proto/**'
+      - 'contracts/**'
       - '.github/workflows/ci-emprunts.yml'
   pull_request:
     branches: [main]
