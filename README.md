@@ -33,7 +33,7 @@ docker buildx build --platform linux/amd64,linux/arm64 -f catalogue-service/Dock
 - **catalogue-service** (Spring Boot 4, Java 21) : REST paginé + serveur gRPC, import Open Library, réservation atomique
 - **emprunts-service** (Spring Boot 4) : REST ; appelle le catalogue en REST (détails du livre) et en gRPC (réservation) ; publie ses événements via une outbox
 - **statistiques-service** (event-driven) : consomme `EmpruntEnregistre` / `EmpruntRendu` sur RabbitMQ (retry + DLQ), idempotent (`processed_events`), vue locale CQRS, `GET /api/statistiques`
-- **Événements** : RabbitMQ (exchange topic `bibliotheque.evenements`), contrats JSON Schema versionnés dans `contracts/events/`, un compte RabbitMQ par service avec droits minimaux
+- **Événements** : RabbitMQ (exchange topic `bibliotheque.evenements`), contrats JSON Schema versionnés dans `contracts/events/`, un compte RabbitMQ par service avec droits minimaux (garanties, erreurs, runbook DLQ : `docs/evenements.md`)
 - **gRPC** : contrat partagé `proto/catalogue.proto`
 - **front** : React + Vite + shadcn, catalogue paginé, mes emprunts, statistiques
 - **Base de données** : H2 en local, PostgreSQL (StatefulSet + volume) dans K8s, une base par service
