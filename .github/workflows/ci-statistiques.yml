@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'statistiques-service/**'
+      - 'contracts/**'
       - '.github/workflows/ci-statistiques.yml'
   pull_request:
     branches: [main]

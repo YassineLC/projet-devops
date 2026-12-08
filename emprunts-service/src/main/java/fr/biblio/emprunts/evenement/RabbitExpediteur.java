@@ -23,17 +23,23 @@ public class RabbitExpediteur implements ExpediteurEvenements {
 
     @Override
     public void envoyer(OutboxEvenement evenement) {
-        Message message = MessageBuilder.withBody(evenement.getPayload().getBytes(StandardCharsets.UTF_8))
-                .setContentType(MessageProperties.CONTENT_TYPE_JSON)
-                .setContentEncoding(StandardCharsets.UTF_8.name())
-                .setMessageId(evenement.getEventId())
-                .setType(evenement.getEventType())
-                .setDeliveryMode(MessageDeliveryMode.PERSISTENT)
-                .build();
+        Message message = construireMessage(evenement);
         rabbit.invoke(operations -> {
             operations.send(exchange, evenement.getRoutingKey(), message);
             operations.waitForConfirmsOrDie(DELAI_CONFIRMATION_MS);
             return null;
         });
+    }
+
+    Message construireMessage(OutboxEvenement evenement) {
+        return MessageBuilder.withBody(evenement.getPayload().getBytes(StandardCharsets.UTF_8))
+                .setContentType(MessageProperties.CONTENT_TYPE_JSON)
+                .setContentEncoding(StandardCharsets.UTF_8.name())
+                .setMessageId(evenement.getEventId())
+                .setType(evenement.getEventType())
+                .setDeliveryMode(MessageDeliveryMode.PERSISTENT)
+                .setCorrelationId(evenement.getCorrelationId())
+                .setHeader("x-event-version", evenement.getEventVersion())
+                .build();
     }
 }
